@@ -1,0 +1,40 @@
+httpPort = 9013
+
+[opensearch]
+endpoint = "http://localhost:9200"
+index = "httpscope_local"
+responsePayload = "httpscope_response_payload_local"
+requestPayload = "httpscope_request_payload_local"
+# default 200 * 1024
+#maxPayloadSize = ?
+
+[kafka]
+httpscopeLogTopic = "httpscope_local_log"
+bootstrapServers = "localhost:9094"
+consumerGroupId = "kafkaFeConsumerGroupLocal1"
+
+[cache]
+## the timeout  between the arrival of a child and the father finalizing the transaction
+bundleLogChildIndexDefaultTTLseconds = 120
+#bundleLogChildIndexMaximumSize = 1000
+
+#handShakeTimeoutMill = 5000
+## cache clear scheduler set either "systemScheduler" or hh:mm:ss
+#clearScheduler = systemScheduler
+#expireAfterWriteMill = 5000
+#expireAfterAccessMill = 5000
+[basic_auth]
+#user:password
+credentialsAdmin = "admin:admin"
+credentialsSync = "logger:logger"
+credentialsGui = "gui:gui"
+
+[http_client]
+timeoutSeconds = 30
+cacheEnabled = true
+cacheMaxSize = 10000
+cacheDefaultTTLmills = 3600
+
+
+
+

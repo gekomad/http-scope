@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTTP SCOPE</title>
+    <link rel="icon" type="image/x-icon" href="/gui/img/favicon.png/foo">
+    <link rel="stylesheet" href="/gui/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/gui/css/bootstrap-icons.css">
+    <link rel="stylesheet" href="/gui/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="/gui/css/jquery-ui.css">
+    <link rel="stylesheet" href="/gui/css/flatpickr.min.css">
+    <link rel="stylesheet" href="/gui/css/inter.css">
+    <style>
+        :root {
+            --page-bg: #f3f6fb;
+            --ink: #17243b;
+            --muted: #516178;
+            --border: #dce5ef;
+            --accent: #1857ca;
+            --accent-soft: #edf4ff;
+            --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+        }
+
+        body {
+            background: var(--page-bg);
+            color: var(--ink);
+            font: 400 .875rem/1.5 Inter, system-ui, sans-serif;
+        }
+
+        .shell {
+            width: 100%;
+            padding-inline: clamp(16px, 1.6vw, 32px);
+            margin-inline: auto;
+        }
+
+        .site-header {
+            background: radial-gradient(ellipse at 18% 0%, #233b65, transparent 65%), #132039;
+            color: #fff;
+            border-bottom: 3px solid #477ee6;
+        }
+
+        .header-inner, .panel-heading, .header-brand, .panel-title, .toolbar, .environment-nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-inner, .panel-heading {
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header-inner {
+            padding-block: 20px;
+        }
+
+        .header-brand, .panel-title {
+            gap: 12px;
+        }
+
+        .header-brand h1 {
+            margin: 0;
+            font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+            font-weight: 700;
+            letter-spacing: -.035em;
+        }
+
+        .brand-icon, .panel-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: #3470df;
+            box-shadow: inset 0 0 0 1px #ffffff38;
+            font-size: 1.35rem;
+        }
+
+        .environment-label {
+            color: #ddeafe;
+            background: #ffffff13;
+            border: 1px solid #ffffff2e;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: .75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .environment-nav {
+            gap: 4px;
+            padding: 4px;
+            border-radius: 10px;
+            background: #0c172e;
+            border: 1px solid #ffffff24;
+        }
+
+        .environment-nav a {
+            min-width: 60px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #c3d4ec;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .environment-nav a:hover, .environment-nav a[aria-current="page"] {
+            color: #fff;
+            background: #294371;
+        }
+
+        .workspace {
+            display: grid;
+            gap: 20px;
+            padding-block: 24px 40px;
+        }
+
+        .panel {
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 6px 22px #17243b08;
+        }
+
+        .panel-heading {
+            padding: 16px 22px;
+        }
+
+        .panel-title h2 {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 700;
+            letter-spacing: -.025em;
+        }
+
+        .panel-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .toolbar {
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar .btn, #copyLink {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: .8125rem;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            --bs-btn-bg: var(--accent);
+            --bs-btn-border-color: var(--accent);
+            --bs-btn-hover-bg: #1248ad;
+            --bs-btn-hover-border-color: #1248ad;
+        }
+
+        .btn-console {
+            background: #fff;
+            border-color: var(--border);
+            color: var(--ink);
+        }
+
+        .btn-console:hover {
+            background: var(--accent-soft);
+            border-color: #bccfea;
+            color: #154798;
+        }
+
+        .filter-fields {
+            display: grid;
+            grid-template-columns: minmax(110px, .7fr) repeat(2, minmax(180px, 1fr)) minmax(max-content, .65fr);
+            gap: 14px;
+            align-items: end;
+            padding: 0 22px 18px;
+        }
+
+        .filter-field label, .filter-domains h3, #products_filter label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .form-control, .form-select {
+            border-color: #ccd8e7;
+            border-radius: 8px;
+        }
+
+        .filter-input {
+            position: relative;
+        }
+
+        .filter-input > .bi {
+            position: absolute;
+            z-index: 1;
+            top: 10px;
+            left: 12px;
+            color: #536784;
+            pointer-events: none;
+        }
+
+        .filter-input .form-control {
+            min-height: 38px;
+            padding-left: 35px;
+            font-size: .875rem;
+        }
+
+        .error-toggle {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 38px;
+            padding: 0 12px;
+            border: 1px solid #ccd8e7;
+            border-radius: 8px;
+            margin: 0;
+            color: var(--ink);
+            font-size: .8125rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .error-toggle .form-check-input {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+
+        .error-toggle:has(input:checked) {
+            border-color: #edbfc6;
+            background: #fff2f4;
+            color: #a4223b;
+        }
+
+        .filter-domains {
+            min-width: 0;
+            padding: 13px 22px 16px;
+            border-top: 1px solid var(--border);
+            background: #f8fafd;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .filter-domains h3 {
+            margin: 0 0 8px;
+        }
+
+        #domains-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #domains-list label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            min-height: 28px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 2px 9px;
+            background: #fff;
+            font-size: .75rem;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+        }
+
+        #domains-list label:hover {
+            border-color: #9eb9e5;
+        }
+
+        #domains-list label:has(input:checked) {
+            background: var(--accent-soft);
+            border-color: #aac3ef;
+            color: #184794;
+            font-weight: 600;
+        }
+
+        #domains-list input {
+            flex: 0 0 auto;
+            width: 12px;
+            height: 12px;
+            accent-color: var(--accent);
+        }
+
+        .results-panel .panel-heading {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-controls, .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px 20px;
+            flex-wrap: wrap;
+            padding: 12px 22px;
+        }
+
+        .table-controls {
+            align-items: end;
+        }
+
+        #products_filter {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 10px;
+            text-align: left;
+        }
+
+        #products_filter > label {
+            display: grid;
+            gap: 4px;
+            margin: 0;
+        }
+
+        #products_filter input {
+            width: clamp(155px, 21vw, 265px);
+            margin: 0;
+            color: var(--ink);
+            font-weight: 400;
+        }
+
+        #products_length label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: .75rem;
+            color: var(--muted);
+        }
+
+        #products_length select {
+            width: auto;
+        }
+
+        .table-scroll {
+            position: relative;
+            overflow-x: auto;
+            border-block: 1px solid var(--border);
+        }
+
+        .table-scroll-hint {
+            display: none;
+            margin: 0;
+            padding: 0 15px 8px;
+            color: var(--muted);
+            font-size: .75rem;
+        }
+
+        #products {
+            min-width: 1307px;
+            table-layout: fixed;
+            margin: 0 !important;
+            color: var(--ink);
+            font-size: .8125rem;
+        }
+
+        #products > thead th {
+            padding: 10px 7px;
+            background: #edf2f9;
+            color: #455675;
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        #products > tbody td {
+            height: 43px;
+            padding: 6px 7px;
+            border-color: #e7edf5;
+            vertical-align: middle;
+        }
+
+        #products > tbody tr:last-child > td {
+            border-bottom: 0;
+        }
+
+        #products > tbody tr.childClass {
+            --bs-table-bg: #f7faff;
+        }
+
+        #products > tbody tr {
+            --bs-table-hover-bg: #eaf2ff;
+        }
+
+        #products > tbody tr:has(.direction-icon > .bi-arrow-left:only-child) {
+            --bs-table-bg: #e5edf8;
+            --bs-table-hover-bg: #d9e5f5;
+        }
+
+        #products > tbody tr.italicsClass {
+            --bs-table-color: var(--muted);
+            font-style: italic;
+        }
+
+        #products .dataTables_empty {
+            padding: 30px 12px;
+            color: var(--muted);
+        }
+
+        .cell-mono {
+            font-family: var(--mono);
+            font-size: .71875rem;
+        }
+
+        .cell-clip {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .table-copy {
+            width: 100%;
+            border: 0;
+            border-radius: 4px;
+            padding: 0;
+            background: transparent;
+            color: #1d50a6;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .table-copy:hover {
+            text-decoration: underline;
+        }
+
+        .session-color {
+            display: block;
+            width: 13px;
+            height: 13px;
+            margin-inline: auto;
+            padding: 0;
+            background: #477ee6;
+            border: 1px solid #17243b20;
+            border-radius: 0;
+            cursor: pointer;
+        }
+
+        .log-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-radius: 6px;
+            padding: 2px 6px;
+            background: #eaf0f8;
+            color: #405573;
+            font-size: .6875rem;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .tag-ok {
+            background: #e2f5ee;
+            color: #156047;
+        }
+
+        .direction-icon {
+            display: inline-grid;
+            place-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #eaf0f8;
+            color: #405573;
+            font-size: .9375rem;
+            line-height: 1;
+        }
+
+        .direction-icon:has(i + i) {
+            font-size: .75rem;
+            text-align: center;
+        }
+
+        .direction-icon:has(.bi-arrow-left:only-child),
+        .direction-icon .bi-arrow-left {
+            background: #bbf7d0;
+        }
+
+        .direction-icon:has(.bi-arrow-right:only-child),
+        .direction-icon .bi-arrow-right {
+            background: #bfdbfe;
+        }
+
+        .direction-icon .bi-arrow-left,
+        .direction-icon .bi-arrow-right {
+            border-radius: 3px;
+            padding-inline: 3px;
+        }
+
+        .direction-icon .bi-arrow-left {
+            color: #15803d;
+        }
+
+        .direction-icon .bi-arrow-right {
+            color: #1d4ed8;
+        }
+
+        .tag-warning {
+            background: #fff0dc;
+            color: #89510c;
+        }
+
+        .tag-error {
+            background: #fde9ec;
+            color: #a4223b;
+        }
+
+        .table-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid #cbd9ee;
+            border-radius: 6px;
+            padding: 3px 6px;
+            background: #fff;
+            color: #1d50a6;
+            font: 600 .6875rem/1.5 Inter, system-ui, sans-serif;
+            white-space: nowrap;
+        }
+
+        .table-action:hover {
+            border-color: #9eb9e5;
+            background: var(--accent-soft);
+        }
+
+        .table-footer {
+            padding-block: 8px;
+            color: var(--muted);
+            font-size: .75rem;
+        }
+
+        #products_info {
+            padding: 0;
+            text-align: left;
+        }
+
+        #products_paginate .pagination {
+            margin: 0;
+            justify-content: start;
+            --bs-pagination-padding-x: .55rem;
+            --bs-pagination-padding-y: .25rem;
+            --bs-pagination-font-size: .75rem;
+            --bs-pagination-active-bg: var(--accent);
+            --bs-pagination-active-border-color: var(--accent);
+            --bs-pagination-color: #1d50a6;
+        }
+
+        #results-status {
+            margin: 0;
+            padding: 10px 22px;
+            color: #a4223b;
+            background: #fff2f4;
+        }
+
+        .ui-dialog {
+            max-width: calc(100vw - 24px);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px #17243b26;
+        }
+
+        #dialogCode {
+            margin: 10px 0 0;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f2f6fc;
+            color: var(--ink);
+            font: .8125rem/1.5 var(--mono);
+        }
+
+        .csv-wait-dialog .ui-dialog-titlebar-close {
+            display: none;
+        }
+
+        :focus-visible {
+            outline: 2px solid #3676e4;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 1351px) {
+            .table-scroll-hint {
+                display: block;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .filter-fields {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .table-controls, .table-footer, .panel-heading {
+                padding-inline: 15px;
+            }
+
+            .filter-fields, .filter-domains {
+                padding-inline: 15px;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .header-inner {
+                padding-block: 14px;
+            }
+
+            .filter-fields {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #products_filter, #products_filter > label, #products_filter input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body data-bs-no-jquery>
+<header class="site-header">
+    <div class="shell header-inner">
+        <div class="header-brand">
+            <span class="brand-icon" aria-hidden="true"><i class="bi bi-journal-code"></i></span>
+            <h1>HTTP SCOPE</h1>
+            <span class="environment-label" id="env_title" hidden></span>
+        </div>
+        
+    </div>
+</header>
+
+<main class="shell workspace">
+    <section class="panel" aria-labelledby="filters-heading">
+        <div class="panel-heading">
+            <div class="panel-title">
+                <span class="panel-icon" aria-hidden="true"><i class="bi bi-sliders2"></i></span>
+                <h2 id="filters-heading">Filters</h2>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-console" type="button" onclick="clearAllAndReload()">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i> Clear filters
+                </button>
+                <button class="btn btn-primary" type="button" onclick="reload()">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh
+                </button>
+            </div>
+        </div>
+        <div class="filter-fields">
+            <div class="filter-field">
+                <label for="ac_user">User</label>
+                <div class="filter-input">
+                    <i class="bi bi-person" aria-hidden="true"></i>
+                    <input class="form-control" type="text" id="ac_user" name="ac_user" >
+                </div>
+            </div>
+            <div class="filter-field">
+                <label for="date_from">Start date and time</label>
+                <div class="filter-input">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <input class="form-control" type="text" id="date_from" data-date-filter
+                           placeholder="dd/mm/yyyy hh:mm">
+                </div>
+            </div>
+            <div class="filter-field">
+                <label for="date_to">End date and time</label>
+                <div class="filter-input">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <input class="form-control" type="text" id="date_to" data-date-filter
+                           placeholder="dd/mm/yyyy hh:mm">
+                </div>
+            </div>
+            <label class="error-toggle" for="only_error">
+                <input class="form-check-input" type="checkbox" name="only_error" id="only_error" value="false">
+                Errors only
+            </label>
+        </div>
+        <div class="filter-domains" role="group" aria-labelledby="domains-heading">
+            <h3 id="domains-heading">Domains</h3>
+            <div id="domains-list" aria-live="polite">Loading domains…</div>
+        </div>
+    </section>
+
+    <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="panel-heading">
+            <div class="panel-title">
+                <span class="panel-icon" aria-hidden="true"><i class="bi bi-list-ul"></i></span>
+                <h2 id="results-heading">Request log</h2>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-console" type="button" id="csv_button" onclick="csv()">
+                    <i class="bi bi-download" aria-hidden="true"></i> Download CSV
+                </button>
+                <button class="btn btn-console" type="button" id="api_report_button" onclick="apiReport()">
+                    <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> API Report
+                </button>
+            </div>
+        </div>
+        <p id="results-status" role="status" hidden></p>
+        <span id="copy-status" class="visually-hidden" role="status"></span>
+        <table id="products" class="table table-sm table-hover" style="width: 100%">
+            <colgroup>
+                <col style="width: 27px"><!-- Session -->
+                <col style="width: 106px"><!-- Log ID -->
+                <col style="width: 154px"><!-- Date -->
+                <col style="width: 80px"><!-- Direction -->
+                <col style="width: 59px"><!-- Error -->
+                <col style="width: 55px"><!-- HTTP -->
+                <col style="width: 105px"><!-- Domain -->
+                <col><!-- Endpoint -->
+                <col style="width: 108px"><!-- API -->
+                <col style="width: 61px"><!-- Code -->
+                <col style="width: 140px"><!-- User -->
+                <col style="width: 52px"><!-- Note -->
+                <col style="width: 53px"><!-- Cache -->
+                <col style="width: 91px"><!-- Time -->
+                <col style="width: 75px"><!-- Request -->
+                <col style="width: 78px"><!-- Response -->
+            </colgroup>
+            <thead>
+            <tr>
+                <th scope="col"><span class="visually-hidden">Session</span></th>
+                <th scope="col">Log ID</th>
+                <th scope="col">Date</th>
+                <th scope="col">Direction</th>
+                <th scope="col">Error</th>
+                <th scope="col">HTTP</th>
+                <th scope="col">Domain</th>
+                <th scope="col">Endpoint</th>
+                <th scope="col">API</th>
+                <th scope="col">Source</th>
+                <th scope="col">User</th>
+                <th scope="col">Note</th>
+                <th scope="col">Cache</th>
+                <th scope="col">Time</th>
+                <th scope="col"><span class="visually-hidden">Request</span></th>
+                <th scope="col"><span class="visually-hidden">Response</span></th>
+            </tr>
+            </thead>
+        </table>
+    </section>
+
+    <div id="dialog" title="JSON details" style="display: none;">
+        <button id="copyLink" type="button" class="btn btn-console" data-clipboard-target="#dialogCode">
+            <i class="bi bi-clipboard" aria-hidden="true"></i> Copy
+        </button>
+        <pre id="dialogCode"></pre>
+    </div>
+    <div id="csv_wait_dialog" title="CSV export" style="display: none;">
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        <span id="csv_wait_status" role="status"></span>
+    </div>
+    <div id="api_report_wait_dialog" title="API Report" style="display: none;">
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        <span role="status">Preparing API report…</span>
+    </div>
+</main>
+<script type="text/javascript" src="/gui/js/jquery-3.8.0.min.js"></script>
+<script type="text/javascript" src="/gui/js/jquery-ui.min.js"></script>
+<script type="text/javascript" src="/gui/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="/gui/js/dataTables.bootstrap5.min.js"></script>
+<script src="/gui/js/clipboard.min.js"></script>
+<script src="/gui/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    async function loadDomains() {
+        const container = document.getElementById('domains-list');
+        try {
+            const response = await fetch('/gui/getDomains/foo');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const domains = await response.json();
+            container.replaceChildren(...domains.map(([domain, displayName]) => {
+                const label = document.createElement('label');
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'domain';
+                radio.value = displayName;
+                radio.dataset.domain = domain;
+                radio.checked = domain === selectedDomain;
+                label.append(radio, domain === 'all' && displayName === 'all' ? 'All' : displayName);
+                return label;
+            }));
+        } catch (error) {
+            console.error('Error loading domains:', error);
+            container.textContent = 'Could not load domains.';
+        }
+    }
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#dialog").dialog({
+            autoOpen: false,
+            modal: true,
+            width: Math.min(960, window.innerWidth - 24),
+            maxHeight: Math.max(220, window.innerHeight - 40)
+        });
+        $('#csv_wait_dialog').dialog({
+            autoOpen: false,
+            modal: true,
+            closeOnEscape: false,
+            draggable: false,
+            resizable: false,
+            classes: {'ui-dialog': 'ui-corner-all csv-wait-dialog'}
+        });
+        $('#api_report_wait_dialog').dialog({
+            autoOpen: false,
+            modal: true,
+            closeOnEscape: false,
+            draggable: false,
+            resizable: false,
+            classes: {'ui-dialog': 'ui-corner-all csv-wait-dialog'}
+        });
+        new Clipboard('#copyLink');
+    });
+
+    function showRequestPayload(productId) {
+        showJson("get_request_payload/" + productId);
+    }
+
+    function showResponsePayload(productId) {
+        showJson("get_response_payload/" + productId);
+    }
+
+    function showJson(url) {
+        $.ajax({
+            type: "GET",
+            url: url,
+            cache: false,
+            dataType: "json",
+            success: function (data) {
+                try {
+                    $("#dialogCode").text(JSON.stringify(JSON.parse(data.replace(/\\"/g, '"').replace(/\\n/g, '\n')), null, 2));
+                } catch (error) {
+                    $("#dialogCode").text(data.replace(/\\"/g, '"').replace(/\\n/g, '\n'));
+                } finally {
+                    $("#dialog").dialog("open");
+                }
+            }
+        });
+    }
+
+</script>
+
+<!-- Flatpickr JS -->
+<script src="/gui/js/flatpickr.min.js"></script>
+
+<script>
+    document.querySelectorAll('[data-date-filter]').forEach(input => {
+        flatpickr(input, {
+            allowInput: true,
+            enableTime: true,
+            dateFormat: 'd/m/Y H:i',
+            time_24hr: true,
+            locale: {firstDayOfWeek: 1},
+            minuteIncrement: 1,
+            altInput: true,
+            altFormat: 'd/m/Y H:i',
+            defaultHour: 12,
+            defaultMinute: 0,
+            onReady(_dates, _value, picker) {
+                const visibleInput = picker.mobileInput || picker.altInput;
+                if (visibleInput) {
+                    visibleInput.id = input.id + '_display';
+                    document.querySelector('label[for="' + input.id + '"]').htmlFor = visibleInput.id;
+                }
+            }
+        });
+    });
+
+    let selectedDomain = 'all';
+    loadDomains();
+
+    $('#domains-list').on('change', 'input[name="domain"]', function () {
+        selectedDomain = this.dataset.domain;
+        reload();
+    });
+    $('#only_error').on('change', reload);
+    $('#ac_user').on('input', function () {
+        if (this.value === '') reload();
+    }).on('keyup', function (event) {
+        if (event.key === 'Enter' || this.value.length === 5) reload();
+    });
+
+    function csv() {
+        const csvButton = $('#csv_button');
+        const waitDialog = $('#csv_wait_dialog');
+        const waitStatus = $('#csv_wait_status');
+        const feedback = document.getElementById('results-status');
+        if (csvButton.prop('disabled')) return;
+        feedback.hidden = true;
+        csvButton.prop('disabled', true).attr('aria-disabled', 'true');
+        waitStatus.text('Preparing CSV…');
+        waitDialog.dialog('open');
+
+        $.ajax({
+            url: 'gui/csv/foo',
+            method: 'GET',
+            data: {
+                error: $('input:checkbox[name=only_error]').is(':checked'),
+                domain: selectedDomain,
+                keyword: $('#products_filter input[type="search"]').val(),
+                second_keyword: $('#second_keyword').val(),
+                ac_user: $('#ac_user').val(),
+                date_from: $('#date_from').val(),
+                date_to: $('#date_to').val()
+            }
+        }).then(function (res) {
+            waitStatus.text('Downloading CSV…');
+            return $.ajax({
+                url: 'csv/download/' + res + '/foo',
+                method: 'GET',
+                xhrFields: {responseType: 'blob'}      // serve jQuery 3+
+            }).then(function (data) {
+                const url = URL.createObjectURL(data);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'dati.csv';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            });
+        }).fail(function (xhr, status, err) {
+            console.error('CSV export error:', status, err || xhr);
+            feedback.textContent = 'Could not download the CSV. Try again.';
+            feedback.hidden = false;
+        }).always(function () {
+            csvButton.prop('disabled', false).removeAttr('aria-disabled');
+            waitDialog.dialog('close');
+        });
+    }
+
+    function apiReport() {
+        const reportButton = $('#api_report_button');
+        const waitDialog = $('#api_report_wait_dialog');
+        const feedback = document.getElementById('results-status');
+        if (reportButton.prop('disabled')) return;
+        feedback.hidden = true;
+        reportButton.prop('disabled', true).attr('aria-disabled', 'true');
+        waitDialog.dialog('open');
+
+        $.ajax({
+            url: 'gui/api_report/foo',
+            method: 'GET',
+            data: {
+                error: $('input:checkbox[name=only_error]').is(':checked'),
+                domain: selectedDomain,
+                keyword: $('#products_filter input[type="search"]').val(),
+                second_keyword: $('#second_keyword').val(),
+                ac_user: $('#ac_user').val(),
+                date_from: $('#date_from').val(),
+                date_to: $('#date_to').val()
+            },
+            xhrFields: {responseType: 'blob'}
+        }).then(function (data) {
+            const url = URL.createObjectURL(data);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'api_report.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }).fail(function (xhr, status, err) {
+            console.error('API report export error:', status, err || xhr);
+            feedback.textContent = 'Could not download the API report. Try again.';
+            feedback.hidden = false;
+        }).always(function () {
+            reportButton.prop('disabled', false).removeAttr('aria-disabled');
+            waitDialog.dialog('close');
+        });
+    }
+
+    function reload() {
+        dataTable.draw();
+    }
+
+    function clearAllAndReload() {
+        document.querySelectorAll('[data-date-filter]').forEach(input => input._flatpickr.clear(false));
+        $('#ac_user, #second_keyword').val('');
+        $('#only_error').prop('checked', false);
+        selectedDomain = 'all';
+        $('#domains-list input[data-domain="all"]').prop('checked', true);
+        dataTable.search('');
+        reload();
+    }
+
+    function copyToClipboard(text) {
+        const trigger = document.activeElement;
+        const sampleTextarea = document.createElement('textarea');
+        sampleTextarea.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0;';
+        sampleTextarea.readOnly = true;
+        document.body.appendChild(sampleTextarea);
+        sampleTextarea.value = text;
+        sampleTextarea.select();
+        const status = document.getElementById('copy-status');
+        try {
+            status.textContent = document.execCommand('copy') ? 'Copied to clipboard.' : 'Could not copy to clipboard.';
+        } catch {
+            status.textContent = 'Could not copy to clipboard.';
+        } finally {
+            sampleTextarea.remove();
+            trigger?.focus({preventScroll: true});
+        }
+    }
+
+    function textCell(text, className) {
+        const cell = document.createElement('span');
+        cell.className = className;
+        cell.textContent = text;
+        if (className.includes('cell-clip')) cell.title = text;
+        return cell.outerHTML;
+    }
+
+    function logAction(label, action, value, title = label) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'table-action';
+        button.dataset.action = action;
+        button.dataset.value = value;
+        button.title = title;
+        button.textContent = label;
+        return button;
+    }
+
+    function copyCell(value, label) {
+        const button = logAction(value, 'copy', value, label + ': ' + value);
+        button.className = 'table-copy cell-mono cell-clip';
+        return button.outerHTML;
+    }
+
+    const directions = new Map([
+        ['in', ['In', 'arrow-left']],
+        ['out', ['Out', 'arrow-right']],
+        ['inout', ['In/Out', 'arrow-right', 'arrow-left']],
+        ['info', ['Info', 'info-circle']]
+    ]);
+    const plainText = $.fn.dataTable.render.text();
+
+    const dataTable = $('#products').DataTable({
+        "dom": '<"table-controls"fl>r<"table-scroll"t><"table-footer"ip>',
+        "autoWidth": false,
+        "paging": true,
+        "pageLength": 25,
+        "ordering": false,
+        "info": true,
+        "processing": true,
+        "serverSide": true,
+        "createdRow": function (row, data, dataIndex) {
+            if (data.domain?.includes('mock')) {
+                $(row).addClass('italicsClass');
+            }
+            if (data.idParent) {
+                $(row).addClass('parentClass');
+            } else {
+                $(row).addClass('childClass');
+            }
+        },
+
+        "ajax": {
+            "url": "gui/get_data/foo",
+            "dataFilter": function (body) {
+                let response;
+                try {
+                    response = JSON.parse(body);
+                } catch {
+                    return body;
+                }
+
+                // Il backend legacy restituisce draw: 0. Usiamo il numero della richiesta
+                // corrente per consentire a DataTables di scartare le risposte fuori ordine.
+                const draw = Number(new URL(this.url, document.baseURI).searchParams.get('draw'));
+                if (response?.draw === 0 && Number.isSafeInteger(draw) && draw > 0) {
+                    response.draw = draw;
+                    return JSON.stringify(response);
+                }
+                return body;
+            },
+            "data": function (d) {
+                d.error = $('input:checkbox[name=only_error]').is(':checked');
+                d.domain = selectedDomain;
+                d.ac_user = $('#ac_user').val();
+                d.second_keyword = $('#second_keyword').val();
+                d.date_from = $('#date_from').val();
+                d.date_to = $('#date_to').val();
+            }
+        },
+        "columnDefs": [{targets: '_all', searchable: false, defaultContent: ''}],
+        "columns": [
+            {
+                data: 'session',
+                render(color, type) {
+                    if (type !== 'display' || !color) return color;
+                    const marker = logAction('', 'copy', color, 'Copy session: ' + color);
+                    marker.className = 'session-color';
+                    marker.style.backgroundColor = /^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color) ? '#' + color : color;
+                    marker.setAttribute('aria-label', marker.title);
+                    return marker.outerHTML;
+                }
+            },
+            {
+                data: 'id',
+                render: (value, type) => type === 'display' && value
+                    ? copyCell(value, 'Copy log ID') : value
+            },
+            {data: 'modifyDate', className: 'cell-mono text-nowrap', render: plainText},
+            {
+                data: 'direction',
+                render(value, type) {
+                    if (type !== 'display' || !value) return value;
+                    const direction = directions.get(value === 'in/out' ? 'inout' : value);
+                    if (!direction) return textCell(value, 'log-tag');
+
+                    const [label, ...icons] = direction;
+                    const badge = document.createElement('span');
+                    badge.className = 'direction-icon';
+                    badge.title = label;
+                    badge.setAttribute('role', 'img');
+                    badge.setAttribute('aria-label', label);
+                    for (const name of icons) {
+                        const icon = document.createElement('i');
+                        icon.className = 'bi bi-' + name;
+                        icon.setAttribute('aria-hidden', 'true');
+                        badge.append(icon);
+                    }
+                    return badge.outerHTML;
+                }
+            },
+            {
+                data: 'error',
+                render: (value, type) => type === 'display' && value != null
+                    ? (value ? textCell('Yes', 'log-tag tag-error') : '—') : value
+            },
+            {
+                data: 'responseStatus',
+                render(value, type) {
+                    if (type !== 'display' || value == null) return value;
+                    const code = Number(value);
+                    let tone = '';
+                    if (code >= 500) tone = 'tag-error';
+                    else if (code >= 400) tone = 'tag-warning';
+                    else if (code >= 200 && code < 300) tone = 'tag-ok';
+                    return textCell(value, 'log-tag cell-mono ' + tone);
+                }
+            },
+            {
+                data: 'domain',
+                render(value, type) {
+                    if (type !== 'display' || !value) return value;
+                    return textCell(value, 'cell-clip');
+                }
+            },
+            {
+                data: 'url',
+                render: (value, type) => type === 'display' && value
+                    ? copyCell(value, 'Copy endpoint') : value
+            },
+            {
+                data: 'api',
+                render: (value, type) => type === 'display' && value ? textCell(value, 'cell-clip') : value
+            },
+            {
+                data: 'line',
+                render: (value, type) => type === 'display' && value != null
+                    ? logAction('Copy', 'copy', value, String(value)).outerHTML : value
+            },
+            {
+                data: 'user',
+                className: 'cell-mono',
+                render: {
+                    ...plainText,
+                    display: value => value ? copyCell(value, 'Copy user') : ''
+                }
+            },
+            {
+                data: 'info1',
+                render: (value, type) => type === 'display' && value ? textCell(value, 'cell-clip') : value
+            },
+            {
+                data: 'fromCache',
+                render: (value, type) => type === 'display' && value != null
+                    ? (value ? textCell('Yes', 'log-tag') : '—') : value
+            },
+            {
+                data: 'timeMills',
+                className: 'text-end',
+                render(value, type) {
+                    if (type !== 'display' || value == null) return value;
+                    return textCell(value, Number(value) >= 4000 ? 'cell-mono log-tag tag-warning' : 'cell-mono');
+                }
+            },
+            {
+                data: 'idRequest',
+                render: (value, type) => type === 'display' && value
+                    ? logAction('Request', 'request', value).outerHTML : value
+            },
+            {
+                data: 'idResponse',
+                render: (value, type) => type === 'display' && value
+                    ? logAction('Response', 'response', value).outerHTML : value
+            }
+        ],
+        "language": {
+            search: 'Search',
+            searchPlaceholder: 'Add a search term',
+            lengthMenu: 'Show _MENU_ rows',
+            info: '_START_–_END_ of _TOTAL_ logs',
+            infoEmpty: '0 logs',
+            infoFiltered: '(of _MAX_ total)',
+            emptyTable: 'No logs available',
+            zeroRecords: 'No logs match the filters',
+            processing: 'Loading logs…',
+            paginate: {first: 'First', last: 'Last', next: 'Next', previous: 'Previous'}
+        }
+    });
+
+    $('#products_filter').append(
+        '<label for="second_keyword">Second search term' +
+        '<input type="text" id="second_keyword" class="form-control form-control-sm" placeholder="Add a search term"></label>'
+    );
+    $('#products_filter input[type="search"]').attr('id', 'first_keyword').closest('label').attr('for', 'first_keyword');
+    $('#products_wrapper .table-scroll')
+        .attr({tabindex: 0, role: 'region', 'aria-label': 'Log table'})
+        .before('<p class="table-scroll-hint"><i class="bi bi-arrows" aria-hidden="true"></i> Scroll to see more columns</p>');
+    $('#second_keyword').on('input', reload);
+
+    $('#products').on('click', 'button[data-action]', function () {
+        const {action, value} = this.dataset;
+        if (action === 'request') showRequestPayload(value);
+        else if (action === 'response') showResponsePayload(value);
+        else if (action === 'copy') copyToClipboard(value);
+    });
+
+</script>
+
+</body>
+</html>

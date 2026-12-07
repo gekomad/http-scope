@@ -1,0 +1,30 @@
+httpPort = 9013
+
+[opensearch]
+endpoint = "http://localhost:9200"
+index = "httpscope_it"
+responsePayload = "httpscope_response_payload_it"
+requestPayload = "httpscope_request_payload_it"
+
+
+[kafka]
+httpscopeLogTopic = "httpscope_IT_log"
+bootstrapServers = "localhost:9094"
+consumerGroupId = "kafkaFeConsumerGroupIT1"
+
+[cache]
+bundleLogChildIndexDefaultTTLseconds = 120
+#bundleLogChildIndexMaximumSize = 1000
+
+[basic_auth]
+# user:password
+credentialsAdmin = "a:b"
+credentialsSync = "a:b"
+credentialsGui = "a:b"
+
+[http_client]
+timeoutSeconds = 30
+cacheEnabled = true
+cacheMaxSize = 10000
+cacheDefaultTTLseconds = 3600
+ 
