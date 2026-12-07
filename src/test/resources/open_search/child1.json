@@ -1,0 +1,22 @@
+{
+  "session":"aabbcc",
+  "id":"451853e7-de77-4eee-a69e-eeecb811d5cb",
+  "idParent":"67c37e50-43d6-450e-82b9-68a3a4b6fbaf",
+  "direction":"out",
+  "modifyDate":"2027-12-01 18:28:48",
+  "error":false,
+  "requestPayload":"{ \"req\":1 }",
+  "url":"https://aaaaa.bbb.com/foo/bar?f=2",
+  "method":"POST",
+  "responseStatus":200,
+  "responsePayload":"{\"respo\":\"ok\"}",
+  "domain":"commission",
+  "idx": ["childX123","childx123","451853e7-de77-4eee-a69e-eeecb811d5cb", null],
+  "line":{
+    "file":"aa.java",
+    "class":"bbbb.java",
+    "method":"methodName1",
+    "line":12
+  },
+  "info" :"info 123"
+}

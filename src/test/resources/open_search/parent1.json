@@ -1,0 +1,27 @@
+{
+  "session":"aabbcc",
+  "id":"67c37e50-43d6-450e-82b9-68a3a4b6fbaf",
+  "idParent":null,
+  "direction":"in",
+  "modifyDate":"2027-12-01 19:01:48",
+  "error":false,
+  "requestPayload": "{\"requestPayload\":123}",
+  "url":"https://aaaaa.tt.com/foo/bar?f=2",
+  "method":"GET",
+  "responseStatus":200,
+  "responsePayload":"{\"responsePayload\":123}",
+  "domain":"commission",
+  "api":"addDomain",
+  "idx":[
+    "parentX12",
+    "67c37e50-43d6-450e-82b9-68a3a4b6fbaf",
+    "user1"
+  ],
+  "user": "jmeter",
+  "line":{
+    "file":"abc.java",
+    "class":"sdfs.java",
+    "method":"methodName2",
+    "line":12
+  }
+}
