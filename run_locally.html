@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Start Kafka, OpenSearch, and HTTP Scope in a local development environment.">
+  <title>Run locally | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html" aria-current="page">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <section aria-labelledby="start">
+        <h1 id="start">Run locally</h1>
+        <p>Clone the project from <a href="https://github.com/gekomad/http-scope.git">https://github.com/gekomad/http-scope.git</a> and build it locally.</p>
+        <figure class="code"><figcaption>From the source checkout</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">git</span> clone git://github.com/gekomad/http-scope.git
+<span class="syntax-function">cd</span> http-scope
+./test.sh
+<span class="syntax-function">sbt</span> <span class="syntax-string">"Universal/packageBin"</span></code></pre></figure>
+        <p>This creates <code>target/http-scope-x.x.x.zip</code>. You can copy the ZIP to your production servers for deployment.</p>
+        <p>Start <a href="kafka.html">Kafka</a> and <a href="opensearch.html">OpenSearch</a> using Docker.</p>
+        <figure class="code"><figcaption>Run Kafka</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">./start-kafka.sh</span> httpscope_local_log</code></pre></figure>
+        <p><code>httpscope_local_log</code> is the Kafka topic set by <code>httpscopeLogTopic</code> in <code>local.toml</code>. If you change the topic there, pass the same value to the script.</p>
+        <figure class="code"><figcaption>Run OpenSearch</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">./start-opensearch.sh</span></code></pre></figure>
+        <p>Set the logging, dashboard, and admin credentials in your <a href="configuration.html"><code>local.toml</code></a> before starting HTTP Scope.</p>
+        <figure class="code"><figcaption>Extract and run the local build</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">cd</span> target <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">unzip</span> http-scope-?.?.?.zip <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">cd</span> ..
+<span class="syntax-function">./target/http-scope-?.?.?/bin/http-scope</span> -Dlogback.configurationFile<span class="syntax-operator">=</span>logback.xml -Dconf<span class="syntax-operator">=</span>local.toml
+
+<span class="syntax-comment"># In a second terminal
+</span><span class="syntax-function">curl</span> <span class="syntax-operator">-v</span> http://localhost:9013/check</code></pre></figure>
+        <p>Run the launcher from the source checkout as shown above, or from the unpacked distribution with absolute paths to the configuration files. Open <code>http://localhost:9013/</code> and sign in with the dashboard credentials.</p>
+        <p>With HTTP Scope running, open a second terminal and add sample records from the source checkout.</p>
+        <figure class="code"><figcaption>Add sample records</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">./insert_smaple_records.sh</span></code></pre></figure>
+        <p>Open <a href="http://localhost:9013/" target="_blank" rel="noopener">http://localhost:9013</a></p>
+        <p>For Basic authentication, use <code>admin</code> as both the username and password. Change these values in <code>credentialsAdmin</code> in <a href="configuration.html#credentials"><code>local.toml</code></a>.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

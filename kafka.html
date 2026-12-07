@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Send HTTP call events through the bundled collector or publish directly to the configured Kafka topic.">
+  <title>Kafka | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html" aria-current="page">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>Kafka</h1>
+        <p>Send HTTP call events through the bundled collector or publish directly to the configured Kafka topic.</p>
+      </header>
+      <section aria-labelledby="config">
+        <h2 id="config">Start Kafka locally</h2>
+        <p>Run the bundled script from the source checkout. It starts the broker and the HTTP collector with Docker Compose and sets the collector's topic.</p>
+        <figure class="code"><figcaption>Local startup</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">./start-kafka.sh</span> httpscope_local_log</code></pre></figure>
+        <p>Use the same topic in the HTTP Scope configuration. The broker advertises <code>localhost:9094</code> to host clients and <code>kafka:9092</code> inside the Compose network.</p>
+        <figure class="code"><figcaption>Kafka settings in local.toml</figcaption><pre tabindex="0"><code class="language-toml"><span class="syntax-keyword">[kafka]</span>
+<span class="syntax-type">httpscopeLogTopic</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_local_log"</span>
+<span class="syntax-type">bootstrapServers</span> <span class="syntax-operator">=</span> <span class="syntax-string">"localhost:9094"</span>
+<span class="syntax-type">consumerGroupId</span> <span class="syntax-operator">=</span> <span class="syntax-string">"kafkaFeConsumerGroupLocal1"</span></code></pre></figure>
+      </section>
+      <section aria-labelledby="collector">
+        <h2 id="collector">Send events through the HTTP collector</h2>
+        <p>Post one JSON event to <code>http://localhost:8000/log</code>. The bundled collector publishes to Kafka with a random generated UUID key and returns the topic, partition, and offset. This confirms publication to Kafka. Check the <a href="index.html#dashboard">dashboard</a> after HTTP Scope consumes and indexes the parent. The bundled collector accepts bodies up to 1 MiB and has no built-in authentication.</p>
+        <p>The collector generates a new key for each event. With a topic that has multiple partitions, use a direct producer with a common key.</p>
+      </section>
+      <section aria-labelledby="produce">
+        <h2 id="produce">Publish directly to Kafka</h2>
+        <p>Use a UUID encoded as a UTF-8 string for the key and a UTF-8 JSON string for the value. The value can be an <a href="http-call.html"><code>HttpCall</code></a> or an indexed term with the parent UUID in <code>id</code> and the term in <code>word</code>.</p>
+        <figure class="code"><figcaption>Example indexed term</figcaption><pre tabindex="0"><code class="language-json">{<span class="syntax-type">"id"</span>:<span class="syntax-string">"00000000-0000-4000-8000-000000000001"</span>,<span class="syntax-type">"word"</span>:<span class="syntax-string">"order-1234"</span>}</code></pre></figure>
+        <p>Use the parent UUID as the Kafka key for all events in that group so they go to the same partition under key-based partitioning. Publish children and indexed terms before the parent. HTTP Scope subscribes with the configured consumer group and uses the earliest offset when there is no committed offset.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

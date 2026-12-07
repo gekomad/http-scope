@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A reference for the HTTP Scope local.toml file, with a copyable local development configuration.">
+  <title>Configuration | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html" aria-current="page">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>Configuration</h1>
+        <p>Use <code>local.toml</code> to configure the HTTP server, Kafka, OpenSearch, caches, and HTTP Basic credentials.</p>
+      </header>
+      <section aria-labelledby="format">
+        <h2 id="format">Load local.toml</h2>
+        <p>Pass <code>-Dconf=/path/to/local.toml</code> to the HTTP Scope launcher. Use TOML tables to group settings, enclose strings in double quotes, and start comments with <code>#</code>.</p>
+        <p>Copy this local development example, then replace the three placeholder passwords before you start the service. See the <a href="run_locally.html#start">local startup commands</a> for Kafka, OpenSearch, and HTTP Scope.</p>
+        <figure class="code"><figcaption>Example local.toml</figcaption><pre tabindex="0"><code class="language-toml"><span class="syntax-type">httpPort</span> <span class="syntax-operator">=</span> <span class="syntax-number">9013</span>
+
+<span class="syntax-keyword">[opensearch]</span>
+<span class="syntax-type">endpoint</span> <span class="syntax-operator">=</span> <span class="syntax-string">"http://localhost:9200"</span>
+<span class="syntax-type">index</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_local"</span>
+<span class="syntax-type">responsePayload</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_response_payload_local"</span>
+<span class="syntax-type">requestPayload</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_request_payload_local"</span>
+<span class="syntax-comment"># default 200 * 1024</span>
+<span class="syntax-comment">#maxPayloadSize = ?</span>
+
+<span class="syntax-keyword">[kafka]</span>
+<span class="syntax-type">httpscopeLogTopic</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_local_log"</span>
+<span class="syntax-type">bootstrapServers</span> <span class="syntax-operator">=</span> <span class="syntax-string">"localhost:9094"</span>
+<span class="syntax-type">consumerGroupId</span> <span class="syntax-operator">=</span> <span class="syntax-string">"kafkaFeConsumerGroupLocal1"</span>
+
+<span class="syntax-keyword">[cache]</span>
+<span class="syntax-comment">## the timeout  between the arrival of a child and the father finalizing the transaction</span>
+<span class="syntax-type">bundleLogChildIndexDefaultTTLseconds</span> <span class="syntax-operator">=</span> <span class="syntax-number">120</span>
+<span class="syntax-comment">#bundleLogChildIndexMaximumSize = 1000</span>
+
+<span class="syntax-comment">#handShakeTimeoutMill = 5000</span>
+<span class="syntax-comment">## cache clear scheduler set either "systemScheduler" or hh:mm:ss</span>
+<span class="syntax-comment">#clearScheduler = systemScheduler</span>
+<span class="syntax-comment">#expireAfterWriteMill = 5000</span>
+<span class="syntax-comment">#expireAfterAccessMill = 5000</span>
+<span class="syntax-keyword">[basic_auth]</span>
+<span class="syntax-comment">#user:password</span>
+<span class="syntax-type">credentialsAdmin</span> <span class="syntax-operator">=</span> <span class="syntax-string">"admin:replace-with-admin-password"</span>
+<span class="syntax-type">credentialsSync</span> <span class="syntax-operator">=</span> <span class="syntax-string">"logger:replace-with-logger-password"</span>
+<span class="syntax-type">credentialsGui</span> <span class="syntax-operator">=</span> <span class="syntax-string">"gui:replace-with-dashboard-password"</span>
+
+<span class="syntax-keyword">[http_client]</span>
+<span class="syntax-type">timeoutSeconds</span> <span class="syntax-operator">=</span> <span class="syntax-number">30</span>
+<span class="syntax-type">cacheEnabled</span> <span class="syntax-operator">=</span> <span class="syntax-keyword">true</span>
+<span class="syntax-type">cacheMaxSize</span> <span class="syntax-operator">=</span> <span class="syntax-number">10000</span>
+<span class="syntax-type">cacheDefaultTTLmills</span> <span class="syntax-operator">=</span> <span class="syntax-number">3600</span>
+<span class="syntax-comment">#expireAfterWriteMill=5000</span>
+<span class="syntax-comment">#expireAfterAccessMill=5000</span></code></pre></figure>
+      </section>
+      <section aria-labelledby="server">
+        <h2 id="server">HTTP server</h2>
+        <dl>
+          <dt><code>httpPort</code></dt>
+          <dd>Port for the dashboard, logging API, and admin routes. The local configuration uses <code>9013</code>.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="opensearch">
+        <h2 id="opensearch">OpenSearch</h2>
+        <dl>
+          <dt><code>openSearchEndpoint</code></dt>
+          <dd>Base URL of the <a href="opensearch.html">OpenSearch</a> service.</dd>
+          <dt><code>openSearchIndex</code></dt>
+          <dd>Index for searchable call metadata. Each document contains a parent and its related child calls.</dd>
+          <dt><code>openSearchRequestPayload</code></dt>
+          <dd>Index for stored request bodies, keyed by call UUID.</dd>
+          <dt><code>openSearchResponsePayload</code></dt>
+          <dd>Index for stored response bodies, keyed by call UUID.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="kafka">
+        <h2 id="kafka">Kafka</h2>
+        <dl>
+          <dt><code>kafkaBootstrapServers</code></dt>
+          <dd>Bootstrap address for the <a href="kafka.html">Kafka consumer</a>. Use <code>localhost:9094</code> for a host process connecting to the bundled broker.</dd>
+          <dt><code>kafkaHttpscopeLogTopic</code></dt>
+          <dd>Topic from which HTTP Scope consumes events. Pass this same value to <code>./start-kafka.sh</code> when starting the local collector.</dd>
+          <dt><code>kafkaConsumerGroupId</code></dt>
+          <dd>Consumer group that owns the committed Kafka offsets. Use the same group ID when restarting a consumer that should resume from those offsets.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="log-cache">
+        <h2 id="log-cache">Log correlation caches</h2>
+        <dl>
+          <dt><code>cacheBundleLogChildIndexDefaultTTLseconds</code></dt>
+          <dd>Lifetime in seconds for buffered child calls and indexed terms while HTTP Scope waits for the parent event.</dd>
+          <dt><code>cacheBundleLogChildIndexMaximumSize</code></dt>
+          <dd>Optional maximum number of parent UUID entries in each of the two correlation caches. Omit it to leave the entry count uncapped.</dd>
+          <dt id="clear-scheduler"><code>clearScheduler</code></dt>
+          <dd>Optional scheduler shared by both correlation caches and the HTTP client cache. Use <code>systemScheduler</code> for Caffeine's system scheduler. A value such as <code>03:30:00</code> defers scheduled expiration maintenance to the first occurrence of that time on or after the requested deadline, in the server's local time zone.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="credentials">
+        <h2 id="credentials">HTTP Basic credentials</h2>
+        <p>Use <code>username:password</code> for each value. Use distinct usernames for the three accounts and choose passwords without a colon.</p>
+        <dl>
+          <dt><code>credentialsAdmin</code></dt>
+          <dd>Account for the admin routes. This account can also use the logging API and dashboard.</dd>
+          <dt><code>credentialsSync</code></dt>
+          <dd>Account for submitting events through the synchronous logging API (not recommended).</dd>
+          <dt><code>credentialsGui</code></dt>
+          <dd>Account for the <a href="index.html#dashboard">dashboard</a>, including payload access and filtered CSV downloads.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="http-client">
+        <h2 id="http-client">Internal HTTP client</h2>
+        <dl>
+          <dt><code>httpClientTimeoutSeconds</code></dt>
+          <dd>Default timeout in seconds per request attempt, including requests to OpenSearch.</dd>
+          <dt><code>httpClientHandShakeTimeoutMill</code></dt>
+          <dd>Optional handshake timeout in milliseconds.</dd>
+          <dt><code>httpClientCacheEnabled</code></dt>
+          <dd>Enables the internal HTTP client's cache configuration. Keep this set to <code>true</code> because HTTP Scope also requires that configuration to initialize its log correlation caches.</dd>
+          <dt><code>httpClientCacheMaxSize</code></dt>
+          <dd>Optional maximum number of entries in the HTTP response cache.</dd>
+          <dt><code>httpClientCacheDefaultTTLmills</code></dt>
+          <dd>Optional default expiration time in milliseconds for entries in the HTTP response cache. The example uses <code>3600</code> milliseconds (3.6 seconds).</dd>
+          <dt><code>expireAfterWriteMill</code></dt>
+          <dd>Optional expiration time in milliseconds measured from entry creation or replacement.</dd>
+          <dt><code>expireAfterAccessMill</code></dt>
+          <dd>Optional expiration time in milliseconds measured from the last read or write.</dd>
+        </dl>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The JSON object used to describe a recorded HTTP call.">
+  <title>The HttpCall model | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html" aria-current="page">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>The HttpCall model</h1>
+        <p>The JSON object used to describe a recorded HTTP call.</p>
+      </header>
+      <section aria-labelledby="class">
+        <h2 id="class">Definition</h2>
+        <p>HTTP Scope uses <code>com.github.gekomad.smartClient4s.model.HttpCall</code>, declared in SmartClient4s under <code>model/models.scala</code> </p>
+        <div class="table-scroll" role="region" aria-label="HttpCall fields" tabindex="0">
+          <table class="field-table" aria-labelledby="class">
+            <thead>
+              <tr><th scope="col">Field</th><th scope="col">Scala type</th><th scope="col">Description</th><th scope="col">Mandatory</th><th scope="col">Example</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>session</code></th><td><code>Option[String]</code></td><td>Session identifier supplied by the producer. <a href="#session-example" aria-label="Note 1 on generating a session value">(1)</a></td><td>No</td><td><code>"aabbcc"</code></td></tr>
+              <tr><th scope="row"><code>id</code></th><td><code>UUID</code></td><td>Unique identifier for this call.</td><td>Yes</td><td><code>"00000000-0000-4000-8000-000000000001"</code></td></tr>
+              <tr><th scope="row"><code>idParent</code></th><td><code>Option[UUID]</code></td><td>UUID of the parent call. A parent has no <code>idParent</code>.</td><td>No</td><td><code>null</code></td></tr>
+              <tr><th scope="row"><code>direction</code></th><td><code>LogDirection</code></td><td>Call direction or informational entry.</td><td>Yes</td><td><code>"in"</code></td></tr>
+              <tr><th scope="row"><code>modifyDate</code></th><td><code>LocalDateTime</code></td><td>Timestamp of the logged call.</td><td>Yes</td><td><code>"2026-01-15 10:30:45"</code></td></tr>
+              <tr><th scope="row"><code>error</code></th><td><code>Boolean</code></td><td>Whether the producer marked the call as an error.</td><td>Yes</td><td><code>false</code></td></tr>
+              <tr><th scope="row"><code>requestPayload</code></th><td><code>Option[String]</code></td><td>Request body as text.</td><td>No</td><td><code>"{\"itemId\":1234}"</code></td></tr>
+              <tr><th scope="row"><code>url</code></th><td><code>Option[String]</code></td><td>URL of the HTTP endpoint.</td><td>No</td><td><code>"https://orders.example.com/orders/1234"</code></td></tr>
+              <tr><th scope="row"><code>method</code></th><td><code>String</code></td><td>HTTP method, such as <code>GET</code> or <code>POST</code>.</td><td>Yes</td><td><code>"POST"</code></td></tr>
+              <tr><th scope="row"><code>responseStatus</code></th><td><code>Option[Status]</code></td><td>HTTP response status.</td><td>No</td><td><code>200</code></td></tr>
+              <tr><th scope="row"><code>responsePayload</code></th><td><code>Option[String]</code></td><td>Response body as text.</td><td>No</td><td><code>"{\"status\":\"ready\"}"</code></td></tr>
+              <tr><th scope="row"><code>domain</code></th><td><code>String</code></td><td>Domain label used to group and filter calls.</td><td>Yes</td><td><code>"orders"</code></td></tr>
+              <tr><th scope="row"><code>user</code></th><td><code>Option[String]</code></td><td>User associated with the call.</td><td>No</td><td><code>"demo-user"</code></td></tr>
+              <tr><th scope="row"><code>api</code></th><td><code>Option[String]</code></td><td>Name of the API operation.</td><td>No</td><td><code>"createOrder"</code></td></tr>
+              <tr><th scope="row"><code>line</code></th><td><code>Option[Line]</code></td><td>Source location, including file, class, method, and line number. <a href="#line-example" aria-label="Note 2 on capturing the source location">(2)</a></td><td>No</td><td><code>{"file": "Orders.scala", "class": "example.Orders", "method": "createOrder", "line": 42}</code></td></tr>
+              <tr><th scope="row"><code>idx</code></th><td><code>Option[List[Option[String]]]</code></td><td>Search terms for the transaction. HTTP Scope lowercases the supplied terms.</td><td>No</td><td><code>["order-1234", "demo-user"]</code></td></tr>
+              <tr><th scope="row"><code>info</code></th><td><code>Option[String]</code></td><td>Additional diagnostic note.</td><td>No</td><td><code>"Order validated"</code></td></tr>
+              <tr><th scope="row"><code>fromCache</code></th><td><code>Option[Boolean]</code></td><td>Whether the response came from a cache.</td><td>No</td><td><code>false</code></td></tr>
+              <tr><th scope="row"><code>timeMills</code></th><td><code>Option[Int]</code></td><td>Elapsed time in milliseconds.</td><td>No</td><td><code>42</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section aria-labelledby="json">
+        <h2 id="json">JSON representation</h2>
+        <ul>
+          <li>Use UUID strings for <code>id</code> and <code>idParent</code>. Set <code>idParent</code> to <code>null</code> or omit it for a parent.</li>
+          <li>Use <code>in</code>, <code>out</code>, <code>inout</code>, or <code>info</code> for <code>direction</code>.</li>
+          <li>Send <code>modifyDate</code> in UTC as <code>yyyy-MM-dd HH:mm:ss</code> without a timezone suffix. The dashboard renders stored timestamps in the server's local timezone.</li>
+          <li>Send <code>responseStatus</code> and <code>timeMills</code> as integers. Encode bodies as strings even when a body contains JSON.</li>
+          <li>For <code>line</code>, use the string fields <code>file</code>, <code>class</code>, and <code>method</code> plus the integer field <code>line</code>. Optional values can be omitted or set to <code>null</code>.</li>
+        </ul>
+        <figure class="code"><figcaption>Example parent event</figcaption><pre tabindex="0"><code class="language-json">{
+  <span class="syntax-type">"id"</span>: <span class="syntax-string">"00000000-0000-4000-8000-000000000001"</span>,
+  <span class="syntax-type">"idParent"</span>: <span class="syntax-keyword">null</span>,
+  <span class="syntax-type">"direction"</span>: <span class="syntax-string">"in"</span>,
+  <span class="syntax-type">"modifyDate"</span>: <span class="syntax-string">"2026-01-15 10:30:45"</span>,
+  <span class="syntax-type">"error"</span>: <span class="syntax-keyword">false</span>,
+  <span class="syntax-type">"method"</span>: <span class="syntax-string">"GET"</span>,
+  <span class="syntax-type">"domain"</span>: <span class="syntax-string">"orders"</span>,
+  <span class="syntax-type">"url"</span>: <span class="syntax-string">"https://orders.example.com/orders/1234"</span>,
+  <span class="syntax-type">"responseStatus"</span>: <span class="syntax-number">200</span>,
+  <span class="syntax-type">"responsePayload"</span>: <span class="syntax-string">"{\"status\":\"ready\"}"</span>,
+  <span class="syntax-type">"user"</span>: <span class="syntax-string">"demo-user"</span>,
+  <span class="syntax-type">"idx"</span>: [<span class="syntax-string">"order-1234"</span>, <span class="syntax-string">"demo-user"</span>],
+  <span class="syntax-type">"fromCache"</span>: <span class="syntax-keyword">false</span>,
+  <span class="syntax-type">"timeMills"</span>: <span class="syntax-number">42</span>
+}</code></pre></figure>
+        <p>For a related child, assign a new UUID to <code>id</code> and use the parent's UUID for <code>idParent</code>. See <a href="index.html#correlate">event order and expiration</a>.</p>
+      </section>
+      <section aria-labelledby="session-example">
+        <h2 id="session-example">(1) Generate a session value</h2>
+        <p>A session identifies a unique logical session that groups together multiple HTTP calls belonging to the same user interaction.
+          For example, when a user logs in, a session identifier is generated; this identifier is then included in all subsequent HTTP calls until the user logs out.
+          In the dashboard, all calls belonging to the same session are marked with a small square of the same color, displayed in the first column. This allows you to instantly recognize and visually group requests that are part of the same session.</p>
+        <p>In Java, you can derive a <code>session</code> value from a string by converting its hash to a six-digit hexadecimal color.</p>
+        <figure class="code"><figcaption>Java</figcaption><pre tabindex="0"><code class="language-java"><span class="syntax-keyword">public static</span> <span class="syntax-type">String</span> <span class="syntax-function">stringToSession</span>(<span class="syntax-type">String</span> input) {
+    <span class="syntax-keyword">int</span> hash <span class="syntax-operator">=</span> input.<span class="syntax-function">hashCode</span>();
+
+    <span class="syntax-keyword">int</span> r <span class="syntax-operator">=</span> (hash <span class="syntax-operator">&gt;&gt;</span> <span class="syntax-number">16</span>) <span class="syntax-operator">&amp;</span> <span class="syntax-number">0xFF</span>;
+    <span class="syntax-keyword">int</span> g <span class="syntax-operator">=</span> (hash <span class="syntax-operator">&gt;&gt;</span> <span class="syntax-number">8</span>) <span class="syntax-operator">&amp;</span> <span class="syntax-number">0xFF</span>;
+    <span class="syntax-keyword">int</span> b <span class="syntax-operator">=</span> hash <span class="syntax-operator">&amp;</span> <span class="syntax-number">0xFF</span>;
+
+    <span class="syntax-keyword">return</span> <span class="syntax-type">String</span>.<span class="syntax-function">format</span>(<span class="syntax-string">"%02x%02x%02x"</span>, r, g, b);
+}</code></pre></figure>
+        <p>In Scala, you can call <code>com.github.gekomad.smartClient4s.util.LogHelper.stringToSession</code> </p>
+      </section>
+      <section aria-labelledby="line-example">
+        <h2 id="line-example">(2) Capture the source location</h2>
+        <p>If you use Java can add <code>sourceInfo()</code> to get info. In the example, stack frame <code>3</code> identifies the method that called the wrapper.</p>
+        <figure class="code"><figcaption>Java sourceInfo method</figcaption><pre tabindex="0"><code class="language-java"><span class="syntax-keyword">public static</span> <span class="syntax-type">Line</span> <span class="syntax-function">sourceInfo</span>() {
+    <span class="syntax-type">StackTraceElement</span>[] stackTrace <span class="syntax-operator">=</span> <span class="syntax-type">Thread</span>.<span class="syntax-function">currentThread</span>().<span class="syntax-function">getStackTrace</span>();
+    <span class="syntax-type">StackTraceElement</span> caller <span class="syntax-operator">=</span> stackTrace[<span class="syntax-number">3</span>];
+
+    <span class="syntax-type">String</span> fileName <span class="syntax-operator">=</span> caller.<span class="syntax-function">getFileName</span>();
+    <span class="syntax-type">String</span> className <span class="syntax-operator">=</span> caller.<span class="syntax-function">getClassName</span>();
+    <span class="syntax-type">String</span> methodName <span class="syntax-operator">=</span> caller.<span class="syntax-function">getMethodName</span>();
+    <span class="syntax-keyword">int</span> lineNumber <span class="syntax-operator">=</span> caller.<span class="syntax-function">getLineNumber</span>();
+
+    <span class="syntax-keyword">return new</span> <span class="syntax-type">Line</span>(
+        fileName <span class="syntax-operator">!=</span> <span class="syntax-keyword">null</span> <span class="syntax-operator">?</span> fileName <span class="syntax-operator">:</span> <span class="syntax-string">"&lt;unknown file name&gt;"</span>,
+        className,
+        methodName,
+        lineNumber
+    );
+}</code></pre></figure>
+        <figure class="code"><figcaption>Java Line record</figcaption><pre tabindex="0"><code class="language-java"><span class="syntax-keyword">public record</span> <span class="syntax-type">Line</span>(
+    <span class="syntax-type">String</span> file,
+    <span class="syntax-type">String</span> className,
+    <span class="syntax-type">String</span> method,
+    <span class="syntax-keyword">int</span> line
+) {}</code></pre></figure>
+        <p>When serializing the Java record, map <code>className</code> to the JSON field <code>class</code>. If you use Scala, SmartClient4s generates the <code>line</code> field automatically when it logs a call.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Configure the indices that store searchable call metadata and the request and response bodies.">
+  <title>OpenSearch | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html" aria-current="page">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>OpenSearch</h1>
+        <p>Configure the indices that store searchable call metadata and the request and response bodies.</p>
+      </header>
+      <section aria-labelledby="setup">
+        <h2 id="setup">Start OpenSearch locally</h2>
+        <p>The development script launches a single-node OpenSearch container with security disabled and creates mappings for the local and integration-test indices. It removes existing local containers named by the script. Use it for a disposable development instance.</p>
+        <figure class="code"><figcaption>Run from the source checkout</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">./start-opensearch.sh</span></code></pre></figure>
+        <p>Point HTTP Scope at the endpoint and the matching set of indices in your configuration file.</p>
+        <figure class="code"><figcaption>OpenSearch settings in local.toml</figcaption><pre tabindex="0"><code class="language-toml"><span class="syntax-keyword">[opensearch]</span>
+<span class="syntax-type">endpoint</span> <span class="syntax-operator">=</span> <span class="syntax-string">"http://localhost:9200"</span>
+<span class="syntax-type">index</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_local"</span>
+<span class="syntax-type">responsePayload</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_response_payload_local"</span>
+<span class="syntax-type">requestPayload</span> <span class="syntax-operator">=</span> <span class="syntax-string">"httpscope_request_payload_local"</span>
+<span class="syntax-comment"># default 200 * 1024</span>
+<span class="syntax-comment">#maxPayloadSize = ?</span></code></pre></figure>
+      </section>
+      <section aria-labelledby="indices">
+        <h2 id="indices">What the indices contain</h2>
+        <dl>
+          <dt><code>openSearchIndex</code></dt>
+          <dd>One document per parent UUID. It contains the parent's metadata, nested <code>children</code>, and the <code>domains</code> and <code>ids</code> fields used to match domains and indexed terms for the group.</dd>
+          <dt><code>openSearchRequestPayload</code></dt>
+          <dd>Request bodies keyed by the UUID of the call that recorded them.</dd>
+          <dt><code>openSearchResponsePayload</code></dt>
+          <dd>Response bodies keyed by call UUID.</dd>
+        </dl>
+        <p>The payload mappings store bodies for retrieval and leave the body text unindexed. The <a href="index.html#dashboard">dashboard</a> queries the main index and retrieves bodies individually as needed.</p>
+      </section>
+      <section aria-labelledby="verify">
+        <h2 id="verify">Check the local indices</h2>
+        <figure class="code"><figcaption>List HTTP Scope indices</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">curl</span> <span class="syntax-operator">--fail</span> <span class="syntax-string">'http://localhost:9200/_cat/indices/httpscope_*?v'</span></code></pre></figure>
+        <p>See <a href="csv.html#admin">CSV export</a> for the administrative export of parent metadata.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

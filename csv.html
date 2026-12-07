@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download filtered request logs from the dashboard or run the administrative OpenSearch export.">
+  <title>CSV export | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html" aria-current="page">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>CSV export</h1>
+        <p>Download filtered request logs from the dashboard or run the administrative OpenSearch export.</p>
+      </header>
+      <section aria-labelledby="filtered">
+        <h2 id="filtered">Download filtered rows</h2>
+        <ol>
+          <li>Set the filters in the <a href="index.html#dashboard">dashboard</a>.</li>
+          <li>Select <strong>Download CSV</strong> under <strong>Request log</strong>.</li>
+          <li>Open the downloaded <code>dati.csv</code> using a tab delimiter.</li>
+        </ol>
+        <p>The export requests up to 10,000 matching parent documents from the start of the result set and writes one row per returned parent or child. Children are included with their parent, so the file can contain more than 10,000 rows.</p>
+        <p><strong>Errors only</strong> selects transactions whose parent has <code>error: true</code>. The export includes all children of those parents, including successful calls.</p>
+        <p>The file has a header and uses tabs between fields. It contains the following columns. The server retrieves stored request and response bodies for rows that reference them.</p>
+        <figure class="code"><figcaption>Column names in file order</figcaption><pre tabindex="0"><code class="language-text">id	modifyDate	idParent	direction	error	responseStatus	domain	url	user	api	request	response</code></pre></figure>
+        <p>To summarize the exported errors by API, see the <a href="api_report.html">API report</a> guide.</p>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>

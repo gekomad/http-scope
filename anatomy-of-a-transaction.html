@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use curl to send related HTTP call events and add a search term to find them in HTTP Scope.">
+  <title>Anatomy of a transaction | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html" aria-current="page">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>Anatomy of a transaction</h1>
+        <p>Send JSON with any HTTP client (Java, Python, JS, etc.). If you use <b>Scala</b>, follow the <a href="./scala.html">Scala guide</a> to automate the entire procedure.</p>
+
+        <p>The curl examples show how to submit related calls and make them searchable.</p>
+      </header>
+
+      <section aria-labelledby="curl">
+        <h2 id="curl">Send a transaction with curl</h2>
+        <p>Start the <a href="kafka.html#collector">HTTP collector</a> and send one event per request to <code>http://localhost:8000/log</code>. Set the timestamps to the actual call times in UTC.</p>
+        <p>The parent UUID links all child calls in a transaction. Use the same parent UUID in every child's <code>idParent</code> and give each child its own unique UUID in <code>id</code>. In this example, the parent UUID is <strong>0d3f24f2-66e4-4cc1-9965-06b248f45100</strong>. Generate a new parent UUID for each new transaction.</p>
+        <h3>Delete the existing transaction</h3>
+        <p>If transaction <strong>0d3f24f2-66e4-4cc1-9965-06b248f45100</strong> already exists, use this command with the local admin credentials before sending the first child. The route deletes the transaction document from the main OpenSearch index. Request and response bodies are stored separately.</p>
+        <figure class="code"><figcaption>Delete transaction request</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">curl</span> <span class="syntax-operator">-XDELETE</span> <span class="syntax-string">'http://localhost:9013/admin/<span class="syntax-parent-id">0d3f24f2-66e4-4cc1-9965-06b248f45100</span>'</span> \
+<span class="syntax-operator">--header</span> <span class="syntax-string">'Authorization: Basic YWRtaW46YWRtaW4='</span></code></pre></figure>
+        <h3>Insert first child</h3>
+        <figure class="code"><figcaption>Insert first child</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">curl</span> <span class="syntax-operator">--location</span> <span class="syntax-string">'http://localhost:8000/log'</span> \
+<span class="syntax-operator">--header</span> <span class="syntax-string">'Content-Type: application/x-ndjson'</span> \
+<span class="syntax-operator">--data</span> <span class="syntax-string">'{
+   "session": "ffbbcc",
+   "id": "4c423cf7-dc3c-499e-9a6e-afa730e00241",
+   <span class="syntax-parent-id">"idParent": "0d3f24f2-66e4-4cc1-9965-06b248f45100",</span>
+   "direction": "inout",
+   "modifyDate": "2026-12-01 19:01:46",
+   "error": false,
+   "requestPayload": "{\"postalCode\":\"20121\",\"city\":\"Milano\",\"countryCode\":\"IT\"}",
+   "url": "https://address.example.com/v1/addresses/validate",
+   "method": "POST",
+   "responseStatus": 200,
+   "responsePayload": "{\"valid\":true,\"normalized\":{\"postalCode\":\"20121\",\"city\":\"Milano\",\"countryCode\":\"IT\"}}",
+   "domain": "address-validation",
+   "user": "demo-fulfillment",
+   "idx": [
+      "address-check"
+   ],
+   "line": {
+      "file": "AddressController.java",
+      "class": "com.example.address.AddressController",
+      "method": "validateDeliveryAddress",
+      "line": 12
+   },
+   "info": "Delivery address validated",
+   "api": "validateDeliveryAddress",
+   "fromCache": true,
+   "timeMills": 0
+}'</span></code></pre></figure>
+        <h3>Insert second child</h3>
+        <figure class="code"><figcaption>Insert second child</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">curl</span> <span class="syntax-operator">--location</span> <span class="syntax-string">'http://localhost:8000/log'</span> \
+<span class="syntax-operator">--header</span> <span class="syntax-string">'Content-Type: application/x-ndjson'</span> \
+<span class="syntax-operator">--data</span> <span class="syntax-string">'{
+   "session": "ffbbcc",
+   "id": "3df90460-9794-415b-9e14-6c899a644bb1",
+   <span class="syntax-parent-id">"idParent": "0d3f24f2-66e4-4cc1-9965-06b248f45100",</span>
+   "direction": "out",
+   "modifyDate": "2026-12-01 19:01:45",
+   "error": false,
+   "requestPayload": "{\"shipmentId\":\"SHP-8830\",\"items\":[{\"sku\":\"SKU-2574\",\"quantity\":1}]}",
+   "url": "https://packing.example.com/v1/packing-plans",
+   "method": "POST",
+   "responseStatus": 201,
+   "responsePayload": "{\"planId\":\"PKG-3370\",\"carton\":\"SMALL\",\"weightKg\":0.8}",
+   "domain": "packing",
+   "user": "demo-fulfillment",
+   "idx": [
+      "pkg-3370",
+      "sku-2574"
+   ],
+   "line": {
+      "file": "PackingController.java",
+      "class": "com.example.packing.PackingController",
+      "method": "createPackingPlan",
+      "line": 12
+   },
+   "info": "Packing plan selected",
+   "api": "createPackingPlan",
+   "fromCache": false,
+   "timeMills": '"$((20 + RANDOM % 90))"'
+}'</span></code></pre></figure>
+        <h3>Insert an info child</h3>
+        <figure class="code"><figcaption>Insert an info child</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">curl</span> <span class="syntax-operator">--location</span> <span class="syntax-string">'http://localhost:8000/log'</span> \
+<span class="syntax-operator">--header</span> <span class="syntax-string">'Content-Type: application/x-ndjson'</span> \
+<span class="syntax-operator">--data</span> <span class="syntax-string">'{
+   "session": "ffbbcc",
+   "id": "3b1c07da-fa1d-48b5-91a9-c9549577ee0a",
+   <span class="syntax-parent-id">"idParent": "0d3f24f2-66e4-4cc1-9965-06b248f45100",</span>
+   "direction": "info",
+   "modifyDate": "2026-12-01 19:01:46",
+   "error": false,
+   "requestPayload":null,
+   "url": "https://audit.example.com/v1/dispatch-events",
+   "method": "POST",
+   "responseStatus": 202,
+   "responsePayload":null,
+   "domain": "audit",
+   "user": "demo-fulfillment",
+   "idx": [
+      "evt-6275"
+   ],
+   "line": {
+      "file": "DispatchAuditController.java",
+      "class": "com.example.audit.DispatchAuditController",
+      "method": "recordDispatchAttempt",
+      "line": 12
+   },
+   "info": "Carrier label requested for shipment SHP-8830",
+   "api": "recordDispatchAttempt"
+}'</span></code></pre></figure>
+        <h3>Insert parent</h3>
+          <p><b>Send the parent last</b>, after all children. The parent has no parent of its own, so this request sets <code>idParent</code> to <code>null</code>. Once you send the parent, you cannot add children to the transaction.</p>
+        <figure class="code"><figcaption>Insert parent</figcaption><pre tabindex="0"><code class="language-sh"><span class="syntax-function">curl</span> <span class="syntax-operator">--location</span> <span class="syntax-string">'http://localhost:8000/log'</span> \
+<span class="syntax-operator">--header</span> <span class="syntax-string">'Content-Type: application/x-ndjson'</span> \
+<span class="syntax-operator">--data</span> <span class="syntax-string">'{
+   "session": "ffbbcc",
+   <span class="syntax-parent-id">"id": "0d3f24f2-66e4-4cc1-9965-06b248f45100",</span>
+   "idParent": null,
+   "direction": "in",
+   "modifyDate": "2026-12-01 19:01:46",
+   "error": true,
+   "requestPayload": "{\"orderId\":\"ORD-1043\",\"carrier\":\"express\",\"packingPlanId\":\"PKG-3370\"}",
+   "url": "https://shipping.example.com/v1/shipments/SHP-8830/labels",
+   "method": "POST",
+   "responseStatus": 503,
+   "responsePayload": "{\"error\":{\"code\":\"CARRIER_UNAVAILABLE\",\"message\":\"The carrier label service is temporarily unavailable\",\"retryable\":true}}",
+   "domain": "shipping",
+   "api": "createShippingLabel",
+   "idx": [
+      "shp-8830",
+      "ord-1043",
+      "demo-fulfillment"
+   ],
+   "user": "demo-fulfillment",
+   "line": {
+      "file": "ShippingController.java",
+      "class": "com.example.shipping.ShippingController",
+      "method": "createShippingLabel",
+      "line": 12
+   },
+   "fromCache": false,
+   "timeMills": '"$((5000 + RANDOM % 500))"',
+   "info": "Carrier rejected the label request for shipment SHP-8830"
+}'</span></code></pre></figure>
+        <p>Search for the parent UUID or <code>ord-1043</code> in the <a href="index.html#dashboard">dashboard</a> to find the transaction.</p>
+        <figure class="screenshot">
+          <a id="screenshot-preview" href="0d3f24f2-66e4-4cc1-9965-06b248f45100.png" aria-label="Enlarge the transaction screenshot">
+            <img src="0d3f24f2-66e4-4cc1-9965-06b248f45100.png" alt="HTTP Scope dashboard showing the shipping label request and its related child events" width="1127" height="195">
+          </a>
+          <figcaption>The dashboard result for the transaction you just inserted.</figcaption>
+        </figure>
+        <dialog id="screenshot-dialog" class="screenshot-dialog" aria-label="Transaction screenshot">
+          <form method="dialog">
+            <button type="submit" autofocus>Close</button>
+          </form>
+          <div class="screenshot-dialog-image" role="region" aria-label="Enlarged screenshot" tabindex="0">
+            <img src="0d3f24f2-66e4-4cc1-9965-06b248f45100.png" alt="HTTP Scope dashboard showing the shipping label request and its related child events" width="1127" height="195">
+          </div>
+        </dialog>
+      </section>
+      <section aria-labelledby="async">
+        <h2 id="async">Keep Kafka events in order</h2>
+        <p>For a topic with multiple partitions, use a <a href="kafka.html#produce">Kafka producer</a> with the parent UUID as the key for every event in the transaction to keep them in order.</p>
+      </section>
+
+    </main>
+  </div>
+  <script>
+    const preview = document.getElementById('screenshot-preview');
+    const dialog = document.getElementById('screenshot-dialog');
+
+    if (typeof dialog.showModal === 'function') {
+      preview.setAttribute('aria-haspopup', 'dialog');
+      preview.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        dialog.showModal();
+      });
+    }
+  </script>
+</body>
+</html>
