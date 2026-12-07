@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Configure SmartClient4s to send structured call logs to the HTTP collector.">
+  <title>Use HTTP Scope from Scala | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="copy-code.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html" aria-current="page">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>Use HTTP Scope from Scala</h1>
+        <p>Configure SmartClient4s to send structured call logs to the HTTP collector.</p>
+      </header>
+      <section aria-labelledby="install">
+        <h2 id="install">Add SmartClient4s</h2>
+        <p>Add the dependency to your Scala 3 project. Start the <a href="kafka.html#collector">HTTP collector</a> and make sure HTTP Scope consumes the same topic.</p>
+        <figure class="code"><figcaption>build.sbt</figcaption><pre tabindex="0"><code class="language-scala">libraryDependencies <span class="syntax-operator">+=</span> <span class="syntax-string">"com.github.gekomad"</span> <span class="syntax-operator">%%</span> <span class="syntax-string">"smart-client4s"</span> <span class="syntax-operator">%</span> <span class="syntax-string">"x.x.x"</span></code></pre></figure>
+      </section>
+      <section aria-labelledby="logging">
+        <h2 id="logging">Log an outbound call and its parent</h2>
+        <p>Set <code>logConf</code> to the collector's HTTP URL and choose a domain. Enable logging in <code>FEcontext</code> and assign a parent UUID for the operation. SmartClient4s uses that UUID to link logs from <code>call</code> to the parent sent by <code>sendParentLog</code>.</p>
+        <figure class="code"><figcaption>Main.scala</figcaption><pre tabindex="0"><code class="language-scala"><span class="syntax-keyword">import</span> cats.effect.{<span class="syntax-type">IO</span>, <span class="syntax-type">IOApp</span>}
+<span class="syntax-keyword">import</span> com.github.gekomad.smartClient4s.<span class="syntax-type">HttpClientProvider</span>
+<span class="syntax-keyword">import</span> com.github.gekomad.smartClient4s.model.*
+<span class="syntax-keyword">import</span> com.github.gekomad.smartClient4s.util.<span class="syntax-type">Retry</span>
+<span class="syntax-keyword">import</span> java.util.<span class="syntax-type">UUID</span>
+<span class="syntax-keyword">import</span> org.http4s.<span class="syntax-type">Method</span>.<span class="syntax-type">GET</span>
+<span class="syntax-keyword">import</span> org.http4s.implicits.uri
+<span class="syntax-keyword">import</span> scala.concurrent.duration.*
+
+<span class="syntax-keyword">object</span> <span class="syntax-type">Main</span> <span class="syntax-keyword">extends</span> <span class="syntax-type">IOApp</span>.<span class="syntax-type">Simple</span> {
+  <span class="syntax-keyword">private</span> <span class="syntax-keyword">given</span> <span class="syntax-type">PropertiesSmartClient4s</span> <span class="syntax-operator">=</span> <span class="syntax-type">PropertiesSmartClient4s</span>(
+    httpClientConf <span class="syntax-operator">=</span> <span class="syntax-type">HttpClientConf</span>(timeout <span class="syntax-operator">=</span> <span class="syntax-number">15</span>.seconds),
+    logConf <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-type">LogConf</span>(
+      kafkaLogUri <span class="syntax-operator">=</span> <span class="syntax-type">UriAndOpt</span>(uri<span class="syntax-string">"http://localhost:8000/log"</span>),
+      domain <span class="syntax-operator">=</span> <span class="syntax-string">"example"</span>,
+     <span class="syntax-comment">// sendToLogTimeout = 15.seconds,</span>
+     <span class="syntax-comment">// maxPayloadSize = 200 * 1024</span>
+    )),
+    cacheConf <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-type">CacheConf</span>(
+      maxSize <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-number">3000L</span>),
+      defaultTTL <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-number">2</span>.hours),
+      clearScheduler <span class="syntax-operator">=</span> <span class="syntax-type">None</span>,
+      expireAfterWrite <span class="syntax-operator">=</span> <span class="syntax-type">None</span>,
+      expireAfterAccess <span class="syntax-operator">=</span> <span class="syntax-type">None</span>
+    ))
+  )
+
+  <span class="syntax-keyword">private</span> <span class="syntax-keyword">given</span> <span class="syntax-type">Retry</span> <span class="syntax-operator">=</span> <span class="syntax-type">Retry</span>(<span class="syntax-number">2</span>, <span class="syntax-number">1</span>.second)
+
+  <span class="syntax-keyword">def</span> <span class="syntax-function">run</span>: <span class="syntax-type">IO</span>[<span class="syntax-type">Unit</span>] <span class="syntax-operator">=</span> {
+    <span class="syntax-keyword">given</span> <span class="syntax-type">Option</span>[<span class="syntax-type">FEcontext</span>] <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-type">FEcontext</span>(
+      logEnable <span class="syntax-operator">=</span> <span class="syntax-keyword">true</span>,
+      session <span class="syntax-operator">=</span> <span class="syntax-string">"1b7f55"</span>,
+      idParent <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-type">UUID</span>.randomUUID()),
+      user <span class="syntax-operator">=</span> <span class="syntax-string">"demo-user"</span>,
+      forceSendParent <span class="syntax-operator">=</span> <span class="syntax-keyword">false</span>
+    ))
+
+    <span class="syntax-keyword">for</span> {
+      client <span class="syntax-operator">&lt;-</span> <span class="syntax-type">HttpClientProvider</span>.httpClientsResource(proxy <span class="syntax-operator">=</span> <span class="syntax-type">None</span>)
+      result <span class="syntax-operator">&lt;-</span> client.call[<span class="syntax-type">Unit</span>, <span class="syntax-type">String</span>](uri <span class="syntax-operator">=</span> <span class="syntax-type">UriAndOpt</span>(uri<span class="syntax-string">"https://example.com/"</span>), method <span class="syntax-operator">=</span> <span class="syntax-type">GET</span>)
+      _ <span class="syntax-operator">&lt;-</span> client.sendInfoLog(<span class="syntax-string">"this is a simple info"</span>)
+      logStatus <span class="syntax-operator">&lt;-</span> client.sendParentLog(
+        uri <span class="syntax-operator">=</span> <span class="syntax-type">UriAndOpt</span>(uri<span class="syntax-string">"https://app.example.com/demo"</span>),
+        method <span class="syntax-operator">=</span> <span class="syntax-type">GET</span>,
+        body <span class="syntax-operator">=</span> <span class="syntax-type">None</span>,
+        api <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-string">"demo"</span>),
+        idx <span class="syntax-operator">=</span> <span class="syntax-type">Some</span>(<span class="syntax-type">List</span>(<span class="syntax-string">"demo-user"</span>, <span class="syntax-string">"demo-example"</span>)),
+        res <span class="syntax-operator">=</span> result
+      )
+      _ <span class="syntax-operator">&lt;-</span> <span class="syntax-type">IO</span>.println(<span class="syntax-string">s"</span><span class="syntax-string">Parent log delivery status: </span><span class="syntax-string">$</span>logStatus<span class="syntax-string">"</span>)
+    } <span class="syntax-keyword">yield</span> ()
+  }
+}</code></pre></figure>
+        <p>Search for <code>demo-example</code> in the <a href="index.html#dashboard">dashboard</a> after the parent is indexed. In an application handler, supply the parent operation's own response tuple <code>(body, status, fromCache)</code> and send the parent after its child calls have been logged.</p>
+      </section>
+      <section aria-labelledby="options">
+        <h2 id="options">Control logging</h2>
+        <ul>
+          <li>Set <code>noLog = true</code> on an individual <code>call</code> to skip its automatic log.</li>
+          <li>Set <code>logConf = None</code> to disable logging for the client or <code>logEnable = false</code> to disable it for the current context.</li>
+          <li>Use <code>LogConf.maxPayloadSize</code> to set the number of characters retained from each oversized request or response body before the truncation marker is added.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

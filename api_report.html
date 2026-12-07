@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download a CSV with call totals, error counts, and error percentages per API for a selected period.">
+  <title>API report | HTTP Scope</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">HTTP <span>Scope</span></a>
+      <a class="source" href="https://github.com/gekomad/http-scope">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="Guides">
+      <a href="index.html">Overview</a>
+      <a href="run_locally.html">Run locally</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="kafka.html">Configure Kafka</a>
+      <a href="opensearch.html">Configure OpenSearch</a>
+      <a href="anatomy-of-a-transaction.html">Anatomy of a transaction</a>
+      <a href="scala.html">Use with Scala 3</a>
+      <a href="http-call.html">HttpCall</a>
+      <hr class="sidebar-divider">
+      <a href="csv.html">CSV export</a>
+      <a href="api_report.html" aria-current="page">API report</a>
+    </nav>
+    <main id="content">
+      <header class="intro">
+        <h1>API report</h1>
+        <p>Download call totals, error counts, and error percentages per API.</p>
+      </header>
+      <section aria-labelledby="build">
+        <h2 id="build">Download the report</h2>
+        <ol>
+          <li>In the <a href="index.html#dashboard">dashboard</a>, set either or both date bounds. Leave both blank to report on all dates.</li>
+          <li>Select <strong>API Report</strong> under <strong>Request log</strong> to download <code>api_report.csv</code>.</li>
+        </ol>
+        <p>The report groups calls by API name. Each row represents one API, including APIs with zero errors. The start and end bounds are inclusive. For individual parent and child calls, use <a href="csv.html#filtered">Download CSV</a>.</p>
+      </section>
+      <section aria-labelledby="example">
+        <h2 id="example">CSV columns and example</h2>
+        <p>The file uses commas as delimiters. <code>tot</code> counts calls for the API, <code>errors</code> counts those marked as errors, and <code>percentageError</code> is <code>errors × 100 / tot</code>.</p>
+        <table class="field-table" aria-labelledby="example">
+          <thead>
+            <tr><th scope="col"><code>api</code></th><th scope="col"><code>tot</code></th><th scope="col"><code>errors</code></th><th scope="col"><code>percentageError</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">reserveInventory</th><td>240</td><td>3</td><td>1.25</td></tr>
+            <tr><th scope="row">createOrder</th><td>150</td><td>12</td><td>8.0</td></tr>
+            <tr><th scope="row">submitPurchaseOrder</th><td>50</td><td>0</td><td>0.0</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
